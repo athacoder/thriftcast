@@ -1,0 +1,13 @@
+{
+  "seed": 20261212,
+  "groups": [
+    "taxi_30min",
+    "lcl",
+    "PEMS08",
+    "m5",
+    "wind_farms_with_missing",
+    "project_tycho",
+    "wind_power",
+    "kdd2022"
+  ]
+}

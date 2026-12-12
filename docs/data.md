@@ -20,7 +20,28 @@ python -m thriftcast.corpus build    # resumable; raw shards are deleted after c
 - **Conversion:** each row's `target` becomes one series; multivariate rows (ERA5 has 45
   variables, CMIP6 53) become one series per variable. Covariates are dropped. Series with
   fewer than 20 finite points are dropped. Missing values stay as NaN.
-- **Result:** filled in when the build finishes (section "Built" in `PROGRESS.md`).
+- **Result (built 2026-12-12):** 1,272,069 series, 7.05 billion points, 27 GB on disk, in
+  87 groups; 135 series dropped as too short. The four largest groups (cmip6,
+  buildings_900k, era5, largest) hold about 1 billion points each.
+
+### Validation groups
+
+`python -m thriftcast.data validation` holds out 8 whole groups, spread over frequencies,
+for validation loss and checkpoint choice; they never enter training. Written once to
+`configs/validation_groups.json`:
+
+| Group | Frequency | Series | Points |
+|---|---|---|---|
+| wind_power | 4S | 1 | 7.4M |
+| wind_farms_with_missing | T | 337 | 172.2M |
+| PEMS08 | 5T | 510 | 9.1M |
+| kdd2022 | 10T | 134 | 4.7M |
+| taxi_30min | 30T | 67,984 | 55.0M |
+| lcl | H | 713 | 9.5M |
+| m5 | D | 30,490 | 58.3M |
+| project_tycho | W | 1,258 | 1.4M |
+
+That is 318M points held out and 6.73 billion left for training.
 
 ### Licence
 
@@ -43,7 +64,16 @@ python -m thriftcast.synth build     # 1M KernelSynth + 1M structural series, 1,
 
 Own data. Generators described in `src/thriftcast/synth.py`; seeded by chunk, so a rebuild
 reproduces it. About 0.07% of KernelSynth draws fail Cholesky even with extra jitter and
-are dropped.
+are dropped. Built 2026-12-12: 999,283 KernelSynth + 1,000,000 structural series, 2.05
+billion points, 7.9 GB.
+
+## Loading speed
+
+The training loader reads windows of 1,040 points with 32 threads of plain file reads
+(see `thriftcast/data.py` for why not a memory map). Measured 2026-12-12 on the full
+stores, 75% real windows, one process: about 15,300 windows/s = 980k tokens/s, while
+other jobs were loading the CPU. The plan's bar is twice the training speed of the
+smallest IsoFLOP model.
 
 ## Indian held-out set (frozen)
 

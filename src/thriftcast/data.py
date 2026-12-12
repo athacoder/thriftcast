@@ -12,6 +12,11 @@ A store is a folder with `values.bin` (float32, series end to end, NaN = missing
 - a series shorter than the window is right-aligned and padded on the left with NaN, so the
   model sees it as a short context. NaN marks both padding and missing values.
 
+Windows are read with plain file reads from a thread pool, not through a memory map: on
+Windows, random page faults on a mapped file stalled at about 2,900 windows/s however many
+processes read, while 32 threads of 4 KB reads gave about 22,000 (measured 2026-12-12 on
+the 35 GB store, which does not fit in RAM).
+
     python -m thriftcast.data speed        # windows/s and tokens/s from the real stores
     python -m thriftcast.data validation   # fix the 8 held-out groups (once)
 """
@@ -20,8 +25,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import threading
 import time
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,11 +36,15 @@ import numpy as np
 
 PATCH = 16
 WINDOW = 1024 + PATCH  # 64 input patches and the patch after them
+READERS = 32
+
+_pool = ThreadPoolExecutor(READERS)
+_handles = threading.local()
 
 
 @dataclass
 class Store:
-    values: np.ndarray  # float32 memmap
+    path: Path
     offsets: np.ndarray
     lengths: np.ndarray
     group_ids: np.ndarray
@@ -55,9 +66,17 @@ class Store:
                 gids.append(names.setdefault(g, len(names)))
         if not offsets:
             raise ValueError(f"no series left in {path}")
-        values = np.memmap(path / "values.bin", dtype=np.float32, mode="r")
-        return cls(values, np.asarray(offsets, np.int64), np.asarray(lengths, np.int64),
-                   np.asarray(gids, np.int32), list(names))
+        return cls(path / "values.bin", np.asarray(offsets, np.int64),
+                   np.asarray(lengths, np.int64), np.asarray(gids, np.int32), list(names))
+
+    def read(self, offset: int, count: int) -> np.ndarray:
+        """`count` float32 values from point `offset`; one open file per reading thread."""
+        files = _handles.__dict__.setdefault("files", {})
+        if self.path not in files:
+            files[self.path] = self.path.open("rb", buffering=0)
+        f = files[self.path]
+        f.seek(offset * 4)
+        return np.frombuffer(f.read(count * 4), np.float32)
 
     def group_points(self) -> np.ndarray:
         return np.bincount(self.group_ids, weights=self.lengths, minlength=len(self.groups))
@@ -89,11 +108,14 @@ def gather(store: Store, series: np.ndarray, rng: np.random.Generator,
     lengths = store.lengths[series]
     room = np.maximum(lengths - width, 0)
     start = (rng.uniform(size=len(series)) * (room + 1)).astype(np.int64)
-    pad = np.maximum(width - lengths, 0)
-    pos = np.arange(width)[None, :] - pad[:, None]  # negative = padding
-    idx = store.offsets[series][:, None] + start[:, None] + np.maximum(pos, 0)
-    out = np.asarray(store.values[idx.ravel()], dtype=np.float32).reshape(len(series), width)
-    out[pos < 0] = np.nan
+    count = np.minimum(lengths, width)
+    first = store.offsets[series] + start
+    out = np.full((len(series), width), np.nan, np.float32)
+
+    def fill(i: int) -> None:
+        out[i, width - count[i]:] = store.read(int(first[i]), int(count[i]))
+
+    list(_pool.map(fill, range(len(series))))
     return out
 
 
@@ -149,9 +171,11 @@ def choose_validation(path: Path, k: int = 8, seed: int = 20261212, min_points: 
     return chosen
 
 
-def speed(real: Path, synth: Path, batch: int, seconds: float, real_fraction: float) -> None:
+def speed(real: Path, synth: Path, batch: int, seconds: float, real_fraction: float,
+          seed: int = 0) -> None:
     sampler = WindowSampler(Store.open(real) if real_fraction > 0 else None,
-                            Store.open(synth) if real_fraction < 1 else None, real_fraction)
+                            Store.open(synth) if real_fraction < 1 else None, real_fraction,
+                            seed=seed)
     sampler.batch(batch)
     n, start = 0, time.perf_counter()
     while time.perf_counter() - start < seconds:
@@ -167,6 +191,7 @@ def main() -> None:
         description=__doc__, formatter_class=argparse.RawTextHelpFormatter
     )
     parser.add_argument("mode", choices=["speed", "validation"])
+    parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--real", type=Path, default=Path("data/corpus"))
     parser.add_argument("--synth", type=Path, default=Path("data/synth"))
     parser.add_argument("--batch", type=int, default=256)
@@ -174,7 +199,7 @@ def main() -> None:
     parser.add_argument("--real-fraction", type=float, default=0.75)
     args = parser.parse_args()
     if args.mode == "speed":
-        speed(args.real, args.synth, args.batch, args.seconds, args.real_fraction)
+        speed(args.real, args.synth, args.batch, args.seconds, args.real_fraction, args.seed)
     else:
         out = Path("configs/validation_groups.json")
         if out.exists():
