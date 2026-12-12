@@ -1,0 +1,52 @@
+{
+  "frozen": true,
+  "min_finite_points": {
+    "D": 365,
+    "M": 48
+  },
+  "groups": {
+    "electricity": {
+      "freq": "D",
+      "series": 129,
+      "dropped_short": 2,
+      "points": 551061
+    },
+    "food_prices": {
+      "freq": "M",
+      "series": 1140,
+      "dropped_short": 2474,
+      "points": 157941
+    },
+    "cpi": {
+      "freq": "M",
+      "series": 15,
+      "dropped_short": 0,
+      "points": 2700
+    }
+  },
+  "raw_sha256": {
+    "cpi2012_back_2011.json": "c983b6c63f6b24cbdba75ddec9ebebb53781a6c1f6070bc2924992d53ec42c96",
+    "cpi2012_back_2012.json": "72c8d3c81489166d57dcebaa35b3e55c6820ea4d292e06c3b3e636803949c705",
+    "cpi2012_back_2013.json": "0d85f5d0b6d2d7253a12532d79a6a91ebfdefdd2cf8d6518f019f66cea994e06",
+    "cpi2012_current_2013.json": "2ed8ba6a62644f76ff994e7231d26a44f690e3381c8427aedfd97ce2da69489b",
+    "cpi2012_current_2014.json": "482d4b6f6051d175bd279b189d95be8f4ae0628d67d5625637555ff122aa38b6",
+    "cpi2012_current_2015.json": "aab0a7beaba0b37d93ca4679467734ab9d97a09cee8e5fd136d638bd2f540a9e",
+    "cpi2012_current_2016.json": "98ef0ba685de82cfb4208ee06ffd6d796976550821bf371c6f7a2fd3a3a35f36",
+    "cpi2012_current_2017.json": "88ce2fe1fa01738b92667cf59f1687c52960d400023c26bcfb168bd90aebe102",
+    "cpi2012_current_2018.json": "1967af207d855a5a11290cc958d32976e54c94c2904531f37d321082cc7551e4",
+    "cpi2012_current_2019.json": "44249601a1282cedd00379e755b8fe60bf1052e1ef2ced0e93c97b0cbac946b6",
+    "cpi2012_current_2020.json": "bf5e840de2ed9a11f6bdb68efc9f9d826a34fb4756e1b4a9eb9ed5296c70b3ca",
+    "cpi2012_current_2021.json": "d031e6ade4771f7ca5a31d9d908761904f7c654d8edd3c8a3465d60c4618c31a",
+    "cpi2012_current_2022.json": "f0c8e65070f5d3c409a4409e0b1cce93896271ee7aaab66c8f037a2c4b18454f",
+    "cpi2012_current_2023.json": "472584e8e3d9e94ec32db70c3812d7ed8503e03114be9930027c7149c69e1307",
+    "cpi2012_current_2024.json": "ba1ba53e77a89371409f35186fce73dd97085dd68ff1b27a5469319e56b6ccc4",
+    "cpi2012_current_2025.json": "73a7647ddd0cc28b411470f34124cf7fca3c067cee955df45e928605168bd25e",
+    "POSOCO_data.csv": "eeba1bbfffdbc29493384249745b3ce79e86fe66f0f652732d1dc67a106861ec",
+    "POSOCO_metadata.json": "369f9c43b2382fdf2301cb3786240a9d4996db313cc5dbc99338d42b19b913f9",
+    "wfp_food_prices_ind.csv": "b9a197bc7cb5fa72342c960721057ecb308e0d8d1944cd616b2f8be1d2f06fe9"
+  },
+  "store_sha256": {
+    "values.bin": "ac6beeae7d2fc54aabcdb08a6255cd7663f886108e5bbbdb8cca5248b910bcfe",
+    "series.jsonl": "f1951f94db8237e930c4b6dd4ad2e52684899fd76cada4a5b86d19e0d4e4d08a"
+  }
+}
