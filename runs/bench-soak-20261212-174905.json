@@ -1,0 +1,577 @@
+{
+  "environment": {
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "python": "3.13.4",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "os": "Windows-11-10.0.26300-SP0",
+    "when": "2026-12-12T17:18:53",
+    "mains_power": true
+  },
+  "gpu_before": {
+    "temperature.gpu": 55.0,
+    "clocks.sm": 210.0,
+    "power.draw": 3.52,
+    "utilization.gpu": 0.0
+  },
+  "soak": {
+    "d": 512,
+    "layers": 8,
+    "heads": 8,
+    "batch": 256,
+    "tokens": 64,
+    "checkpointing": false,
+    "params": 25334416,
+    "samples": [
+      {
+        "t_min": 0.5020799633333809,
+        "tokens_per_s": 58738.05400280006,
+        "tflops": 9.113339711966532,
+        "temperature.gpu": 68.0,
+        "clocks.sm": 1732.0,
+        "power.draw": 60.66,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 1.0055226800000432,
+        "tokens_per_s": 59121.45648612905,
+        "tflops": 9.172825459942146,
+        "temperature.gpu": 70.0,
+        "clocks.sm": 1725.0,
+        "power.draw": 57.67,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 1.508328533333406,
+        "tokens_per_s": 58653.255137121836,
+        "tflops": 9.100182979363877,
+        "temperature.gpu": 72.0,
+        "clocks.sm": 1717.0,
+        "power.draw": 57.28,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 2.010977935000119,
+        "tokens_per_s": 58671.51120087169,
+        "tflops": 9.103015448256155,
+        "temperature.gpu": 71.0,
+        "clocks.sm": 1950.0,
+        "power.draw": 57.31,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 2.5150356799999525,
+        "tokens_per_s": 58507.58230093211,
+        "tflops": 9.077581514852655,
+        "temperature.gpu": 75.0,
+        "clocks.sm": 1710.0,
+        "power.draw": 57.47,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 3.015617275000113,
+        "tokens_per_s": 58368.37315867344,
+        "tflops": 9.05598290683009,
+        "temperature.gpu": 76.0,
+        "clocks.sm": 1695.0,
+        "power.draw": 57.56,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 3.516853531666614,
+        "tokens_per_s": 58292.13857682628,
+        "tflops": 9.044154941910792,
+        "temperature.gpu": 77.0,
+        "clocks.sm": 1687.0,
+        "power.draw": 57.6,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 4.0190710266666425,
+        "tokens_per_s": 58178.24672422386,
+        "tflops": 9.026484367684047,
+        "temperature.gpu": 77.0,
+        "clocks.sm": 1695.0,
+        "power.draw": 57.84,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 4.521190146666777,
+        "tokens_per_s": 58189.64498568694,
+        "tflops": 9.028252833299778,
+        "temperature.gpu": 78.0,
+        "clocks.sm": 1695.0,
+        "power.draw": 58.49,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 5.023345481666668,
+        "tokens_per_s": 58185.44839982561,
+        "tflops": 9.027601723670186,
+        "temperature.gpu": 78.0,
+        "clocks.sm": 1680.0,
+        "power.draw": 56.65,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 5.526674768333275,
+        "tokens_per_s": 58049.738227703696,
+        "tflops": 9.006545988646048,
+        "temperature.gpu": 79.0,
+        "clocks.sm": 1665.0,
+        "power.draw": 58.61,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 6.030875171666654,
+        "tokens_per_s": 57949.444586251484,
+        "tflops": 8.990985207121678,
+        "temperature.gpu": 79.0,
+        "clocks.sm": 1665.0,
+        "power.draw": 58.01,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 6.53104257999997,
+        "tokens_per_s": 57870.75723929909,
+        "tflops": 8.978776690241354,
+        "temperature.gpu": 80.0,
+        "clocks.sm": 1672.0,
+        "power.draw": 57.14,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 7.031435676666782,
+        "tokens_per_s": 57844.656250203625,
+        "tflops": 8.974727063734594,
+        "temperature.gpu": 80.0,
+        "clocks.sm": 1672.0,
+        "power.draw": 57.03,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 7.532393494999996,
+        "tokens_per_s": 57779.44890244971,
+        "tflops": 8.964609998709431,
+        "temperature.gpu": 80.0,
+        "clocks.sm": 1665.0,
+        "power.draw": 57.26,
+        "utilization.gpu": 98.0
+      },
+      {
+        "t_min": 8.034291381666602,
+        "tokens_per_s": 57671.22642995698,
+        "tflops": 8.947819041415407,
+        "temperature.gpu": 81.0,
+        "clocks.sm": 1665.0,
+        "power.draw": 57.04,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 8.537010590000136,
+        "tokens_per_s": 57577.00558651172,
+        "tflops": 8.933200468007717,
+        "temperature.gpu": 79.0,
+        "clocks.sm": 1920.0,
+        "power.draw": 20.24,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 9.039934155000083,
+        "tokens_per_s": 57553.60989431814,
+        "tflops": 8.929570574331866,
+        "temperature.gpu": 82.0,
+        "clocks.sm": 1657.0,
+        "power.draw": 56.89,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 9.542942993333417,
+        "tokens_per_s": 57543.85303163458,
+        "tflops": 8.928056775387248,
+        "temperature.gpu": 82.0,
+        "clocks.sm": 1710.0,
+        "power.draw": 57.32,
+        "utilization.gpu": 98.0
+      },
+      {
+        "t_min": 10.045416661666726,
+        "tokens_per_s": 57605.141305566714,
+        "tflops": 8.93756578739294,
+        "temperature.gpu": 81.0,
+        "clocks.sm": 1927.0,
+        "power.draw": 52.26,
+        "utilization.gpu": 30.0
+      },
+      {
+        "t_min": 10.548016324999965,
+        "tokens_per_s": 57590.700468645475,
+        "tflops": 8.935325259428188,
+        "temperature.gpu": 83.0,
+        "clocks.sm": 1665.0,
+        "power.draw": 57.71,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 11.052235301666709,
+        "tokens_per_s": 57405.74632477093,
+        "tflops": 8.906629212668037,
+        "temperature.gpu": 83.0,
+        "clocks.sm": 1650.0,
+        "power.draw": 58.14,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 11.556684330000037,
+        "tokens_per_s": 57379.56669735203,
+        "tflops": 8.902567385250501,
+        "temperature.gpu": 83.0,
+        "clocks.sm": 1650.0,
+        "power.draw": 57.41,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 12.06069477000007,
+        "tokens_per_s": 57429.49821964962,
+        "tflops": 8.910314371982679,
+        "temperature.gpu": 83.0,
+        "clocks.sm": 1650.0,
+        "power.draw": 57.11,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 12.564892500000132,
+        "tokens_per_s": 57408.16537722821,
+        "tflops": 8.907004534036757,
+        "temperature.gpu": 83.0,
+        "clocks.sm": 1650.0,
+        "power.draw": 57.59,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 13.066237048333278,
+        "tokens_per_s": 57190.20999695275,
+        "tflops": 8.873188272054252,
+        "temperature.gpu": 83.0,
+        "clocks.sm": 1627.0,
+        "power.draw": 55.98,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 13.570060266666648,
+        "tokens_per_s": 57450.83913047112,
+        "tflops": 8.913625461758821,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1635.0,
+        "power.draw": 57.21,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 14.070477978333413,
+        "tokens_per_s": 57296.133473175374,
+        "tflops": 8.889622534964005,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1642.0,
+        "power.draw": 57.21,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 14.571268755000103,
+        "tokens_per_s": 57253.45061433335,
+        "tflops": 8.883000194487986,
+        "temperature.gpu": 82.0,
+        "clocks.sm": 1905.0,
+        "power.draw": 55.94,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 15.074218874999982,
+        "tokens_per_s": 57007.64123489418,
+        "tflops": 8.84486232258794,
+        "temperature.gpu": 83.0,
+        "clocks.sm": 1620.0,
+        "power.draw": 55.95,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 15.57493386833327,
+        "tokens_per_s": 57262.11593770906,
+        "tflops": 8.884344638681407,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1627.0,
+        "power.draw": 58.02,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 16.077073071666625,
+        "tokens_per_s": 57099.704244692446,
+        "tflops": 8.859146103306273,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1642.0,
+        "power.draw": 56.16,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 16.577454021666686,
+        "tokens_per_s": 57300.34286876147,
+        "tflops": 8.890275632050884,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1687.0,
+        "power.draw": 56.82,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 17.079422051666672,
+        "tokens_per_s": 57119.17549809023,
+        "tflops": 8.862167111575008,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1612.0,
+        "power.draw": 56.59,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 17.5801783799999,
+        "tokens_per_s": 57257.38922847974,
+        "tflops": 8.883611279232275,
+        "temperature.gpu": 82.0,
+        "clocks.sm": 1912.0,
+        "power.draw": 55.54,
+        "utilization.gpu": 65.0
+      },
+      {
+        "t_min": 18.08349588333343,
+        "tokens_per_s": 56966.03001108074,
+        "tflops": 8.838406248669921,
+        "temperature.gpu": 80.0,
+        "clocks.sm": 1912.0,
+        "power.draw": 26.82,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 18.58648106999996,
+        "tokens_per_s": 56460.7747626596,
+        "tflops": 8.76001477318971,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1657.0,
+        "power.draw": 57.19,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 19.088755561666765,
+        "tokens_per_s": 57084.324359876366,
+        "tflops": 8.856759879972195,
+        "temperature.gpu": 82.0,
+        "clocks.sm": 1905.0,
+        "power.draw": 39.36,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 19.589087515000088,
+        "tokens_per_s": 56760.18320263849,
+        "tflops": 8.806468658536804,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1635.0,
+        "power.draw": 56.34,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 20.09212428000004,
+        "tokens_per_s": 56997.82201804461,
+        "tflops": 8.843338849255789,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1620.0,
+        "power.draw": 55.71,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 20.594760556666735,
+        "tokens_per_s": 57043.2364932799,
+        "tflops": 8.850385006090338,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1635.0,
+        "power.draw": 55.68,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 21.098110705,
+        "tokens_per_s": 56962.33545364212,
+        "tflops": 8.837833029866623,
+        "temperature.gpu": 82.0,
+        "clocks.sm": 1845.0,
+        "power.draw": 54.81,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 21.601985273333412,
+        "tokens_per_s": 56903.05048503221,
+        "tflops": 8.828634835137025,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1612.0,
+        "power.draw": 54.59,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 22.105226901666658,
+        "tokens_per_s": 56974.618922052636,
+        "tflops": 8.83973883730895,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1612.0,
+        "power.draw": 55.01,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 22.60771385166663,
+        "tokens_per_s": 57060.188329272234,
+        "tflops": 8.853015121145432,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1612.0,
+        "power.draw": 54.83,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 23.10921465499996,
+        "tokens_per_s": 56627.8920084952,
+        "tflops": 8.785943385549857,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1597.0,
+        "power.draw": 54.28,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 23.611226701666602,
+        "tokens_per_s": 56570.22281019386,
+        "tflops": 8.776995881177108,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1635.0,
+        "power.draw": 54.95,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 24.113301525000132,
+        "tokens_per_s": 57107.026019810895,
+        "tflops": 8.86028209299953,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1597.0,
+        "power.draw": 54.78,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 24.61731248666668,
+        "tokens_per_s": 56887.65162010365,
+        "tflops": 8.826245666996286,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1620.0,
+        "power.draw": 54.83,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 25.121821915000087,
+        "tokens_per_s": 57372.69720069214,
+        "tflops": 8.90150156756596,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1635.0,
+        "power.draw": 56.48,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 25.625172718333246,
+        "tokens_per_s": 57504.75905669387,
+        "tflops": 8.921991258230195,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1650.0,
+        "power.draw": 58.44,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 26.12663196499998,
+        "tokens_per_s": 57721.67301544123,
+        "tflops": 8.955645941346493,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1635.0,
+        "power.draw": 57.44,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 26.629492323333398,
+        "tokens_per_s": 57560.84405339981,
+        "tflops": 8.930692970202154,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1665.0,
+        "power.draw": 58.58,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 27.131072701666806,
+        "tokens_per_s": 57707.73323079733,
+        "tflops": 8.95348315275691,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1642.0,
+        "power.draw": 58.17,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 27.633364278333467,
+        "tokens_per_s": 57626.0244273929,
+        "tflops": 8.940805850188333,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1665.0,
+        "power.draw": 58.93,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 28.134923853333262,
+        "tokens_per_s": 57710.126791375325,
+        "tflops": 8.953854519003865,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1627.0,
+        "power.draw": 57.18,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 28.63733847833331,
+        "tokens_per_s": 57611.911012073244,
+        "tflops": 8.938616122413254,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1680.0,
+        "power.draw": 57.79,
+        "utilization.gpu": 99.0
+      },
+      {
+        "t_min": 29.13864552999997,
+        "tokens_per_s": 57739.19710571571,
+        "tflops": 8.958364842926157,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1635.0,
+        "power.draw": 57.49,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 29.641022996666774,
+        "tokens_per_s": 57616.17227522704,
+        "tflops": 8.939277266868615,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1665.0,
+        "power.draw": 59.38,
+        "utilization.gpu": 100.0
+      },
+      {
+        "t_min": 30.141566760000085,
+        "tokens_per_s": 57827.2446627054,
+        "tflops": 8.972025617210873,
+        "temperature.gpu": 84.0,
+        "clocks.sm": 1807.0,
+        "power.draw": 58.98,
+        "utilization.gpu": 99.0
+      }
+    ],
+    "tflops_first_minute": 9.143082585954339,
+    "tflops_last_5_minutes": 8.946475754114685,
+    "drop_pct": 2.1503342006522264
+  },
+  "gpu_after": {
+    "temperature.gpu": 84.0,
+    "clocks.sm": 1807.0,
+    "power.draw": 58.98,
+    "utilization.gpu": 99.0
+  }
+}

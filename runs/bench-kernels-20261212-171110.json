@@ -1,0 +1,37 @@
+{
+  "environment": {
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "python": "3.13.4",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "os": "Windows-11-10.0.26300-SP0",
+    "when": "2026-12-12T17:11:09",
+    "mains_power": false
+  },
+  "gpu_before": {
+    "temperature.gpu": 43.0,
+    "clocks.sm": 210.0,
+    "power.draw": 3.17,
+    "utilization.gpu": 0.0
+  },
+  "kernels": {
+    "FLASH_ATTENTION": {
+      "works": false,
+      "error": "No available kernel. Aborting execution."
+    },
+    "EFFICIENT_ATTENTION": {
+      "works": true,
+      "ms_fwd_bwd": 3.605569999490399
+    },
+    "MATH": {
+      "works": true,
+      "ms_fwd_bwd": 16.098444999806816
+    }
+  },
+  "gpu_after": {
+    "temperature.gpu": 47.0,
+    "clocks.sm": 1702.0,
+    "power.draw": 11.45,
+    "utilization.gpu": 83.0
+  }
+}

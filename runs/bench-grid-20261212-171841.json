@@ -1,0 +1,129 @@
+{
+  "environment": {
+    "torch": "2.14.1+cu130",
+    "cuda": "13.0",
+    "python": "3.13.4",
+    "gpu": "NVIDIA GeForce RTX 3050 6GB Laptop GPU",
+    "os": "Windows-11-10.0.26300-SP0",
+    "when": "2026-12-12T17:17:37",
+    "mains_power": true
+  },
+  "gpu_before": {
+    "temperature.gpu": 46.0,
+    "clocks.sm": 210.0,
+    "power.draw": 3.12,
+    "utilization.gpu": 0.0
+  },
+  "rows": [
+    {
+      "d": 128,
+      "layers": 4,
+      "heads": 4,
+      "batch": 256,
+      "tokens": 64,
+      "checkpointing": false,
+      "params": 822032,
+      "oom": false,
+      "tokens_per_s": 667152.4986099313,
+      "tflops": 3.5528592533173176,
+      "peak_gib": 0.37293577194213867
+    },
+    {
+      "d": 256,
+      "layers": 6,
+      "heads": 4,
+      "batch": 256,
+      "tokens": 64,
+      "checkpointing": false,
+      "params": 4796304,
+      "oom": false,
+      "tokens_per_s": 211701.9146422589,
+      "tflops": 6.3420541802418615,
+      "peak_gib": 1.013991355895996
+    },
+    {
+      "d": 384,
+      "layers": 6,
+      "heads": 6,
+      "batch": 256,
+      "tokens": 64,
+      "checkpointing": false,
+      "params": 10733328,
+      "oom": false,
+      "tokens_per_s": 120572.99253281628,
+      "tflops": 7.9782473950206345,
+      "peak_gib": 1.5448894500732422
+    },
+    {
+      "d": 512,
+      "layers": 8,
+      "heads": 8,
+      "batch": 256,
+      "tokens": 64,
+      "checkpointing": false,
+      "params": 25334416,
+      "oom": false,
+      "tokens_per_s": 59643.98612435516,
+      "tflops": 9.253897095418843,
+      "peak_gib": 2.753195285797119
+    },
+    {
+      "d": 640,
+      "layers": 10,
+      "heads": 10,
+      "batch": 128,
+      "tokens": 64,
+      "checkpointing": false,
+      "params": 49379344,
+      "oom": false,
+      "tokens_per_s": 31923.932916300182,
+      "tflops": 9.615209706911658,
+      "peak_gib": 2.520566463470459
+    },
+    {
+      "d": 768,
+      "layers": 12,
+      "heads": 12,
+      "batch": 64,
+      "tokens": 64,
+      "checkpointing": false,
+      "params": 85227408,
+      "oom": false,
+      "tokens_per_s": 18436.720906738472,
+      "tflops": 9.558376655069532,
+      "peak_gib": 2.4865589141845703
+    },
+    {
+      "d": 1024,
+      "layers": 10,
+      "heads": 16,
+      "batch": 64,
+      "tokens": 64,
+      "checkpointing": true,
+      "params": 126192784,
+      "oom": false,
+      "tokens_per_s": 11396.930847702866,
+      "tflops": 8.718891707566835,
+      "peak_gib": 2.0823326110839844
+    },
+    {
+      "d": 1024,
+      "layers": 12,
+      "heads": 16,
+      "batch": 32,
+      "tokens": 64,
+      "checkpointing": true,
+      "params": 151385232,
+      "oom": false,
+      "tokens_per_s": 8251.848678023007,
+      "tflops": 7.573122373623097,
+      "peak_gib": 2.3576736450195312
+    }
+  ],
+  "gpu_after": {
+    "temperature.gpu": 65.0,
+    "clocks.sm": 1732.0,
+    "power.draw": 55.97,
+    "utilization.gpu": 98.0
+  }
+}
