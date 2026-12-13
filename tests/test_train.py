@@ -52,3 +52,15 @@ def test_steps_for_flops_inverts_the_budget():
     steps = steps_for_flops(cfg, 1e12)
     assert steps > 0
     assert steps_for_flops(cfg, 2e12) == pytest.approx(2 * steps, abs=1)
+
+
+def test_point_head_run_stores_calibration(tmp_path: Path) -> None:
+    import torch
+
+    real, synth = stores(tmp_path)
+    cfg = TrainConfig("p", ModelConfig(d=32, layers=2, heads=2, head="point", context=64),
+                      steps=2, batch=4, warmup=1, val_batches=1, corpus=str(real),
+                      synth=str(synth))
+    train(cfg, device="cpu", runs=tmp_path / "runs", validation_groups=["val"])
+    state = torch.load(tmp_path / "runs" / "p" / "ckpt.pt", weights_only=False)
+    assert state["calibration"].shape == (64, 9)

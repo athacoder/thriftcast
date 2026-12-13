@@ -53,6 +53,7 @@ Scores match the published GIFT-Eval numbers; see [docs/evaluation.md](docs/eval
 ```bash
 .venv/Scripts/python -m thriftcast.train --name m5 --flops 7.2e15     # 4.95M params, 0.25 GPU-hour
 .venv/Scripts/python -m thriftcast.evaluate validation runs/m5/ckpt.pt
+.venv/Scripts/python -m thriftcast.ablate run                           # Phase 4: 7 settings x 3 seeds
 ```
 
 See [docs/model.md](docs/model.md).

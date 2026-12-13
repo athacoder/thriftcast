@@ -30,13 +30,12 @@ import numpy as np
 import torch
 
 from thriftcast.bench import train_flops_per_token
-from thriftcast.data import WINDOW, Store, WindowSampler
-from thriftcast.model import ModelConfig, Thriftcast, pinball_loss
+from thriftcast.data import Store, WindowSampler
+from thriftcast.model import LEADS, ModelConfig, Thriftcast, calibrate
 from thriftcast.power import keep_awake, on_mains_power
 
 RUNS = Path("runs")
 VALIDATION = Path("configs/validation_groups.json")
-TOKENS_PER_WINDOW = WINDOW // 16 - 1  # positions with a next patch to predict
 
 
 @dataclass
@@ -60,7 +59,7 @@ class TrainConfig:
     synth: str = "data/synth"
 
     def tokens_per_step(self) -> int:
-        return self.batch * self.accum * TOKENS_PER_WINDOW
+        return self.batch * self.accum * self.model.seq_len()
 
 
 def lr_at(cfg: TrainConfig, step: int) -> float:
@@ -74,7 +73,7 @@ def lr_at(cfg: TrainConfig, step: int) -> float:
 
 def steps_for_flops(cfg: TrainConfig, flops: float) -> int:
     m = cfg.model
-    per_token = train_flops_per_token(m.params(), m.layers, m.d, TOKENS_PER_WINDOW)
+    per_token = train_flops_per_token(m.params(), m.layers, m.d, m.seq_len())
     return max(1, round(flops / (per_token * cfg.tokens_per_step())))
 
 
@@ -121,8 +120,7 @@ def _to_device(windows: np.ndarray, device: torch.device) -> torch.Tensor:
 def _loss(model: Thriftcast, values: torch.Tensor) -> torch.Tensor:
     with torch.autocast(values.device.type, dtype=torch.bfloat16,
                         enabled=values.device.type == "cuda"):
-        q, loc, scale = model(values)
-    return pinball_loss(values, q.float(), loc, scale)
+        return model.loss(values)
 
 
 @torch.no_grad()
@@ -131,6 +129,21 @@ def validation_loss(model: Thriftcast, batches: list[np.ndarray], device: torch.
     losses = [float(_loss(model, _to_device(b, device))) for b in batches]
     model.train()
     return float(np.mean(losses))
+
+
+def _calibration(model: Thriftcast, sampler: WindowSampler, cfg: TrainConfig,
+                 device: torch.device) -> np.ndarray:
+    """Conformal offsets from fresh training-distribution windows (a seed stream training
+    never draws), with LEADS extra points to score against."""
+    cal = WindowSampler(sampler.parts[0][0], sampler.parts[1][0], cfg.real_fraction,
+                        width=cfg.model.context + LEADS)
+    windows = []
+    for i in range(cfg.val_batches):
+        cal.rng = np.random.default_rng([cfg.seed, 2 * 10**9, i])
+        windows.append(cal.batch(cfg.batch)[0])
+    offsets = calibrate(model, np.concatenate(windows), device)
+    model.train()
+    return offsets
 
 
 def _save(path: Path, state: dict[str, Any]) -> None:
@@ -154,8 +167,10 @@ def train(cfg: TrainConfig, device: str = "cuda", resume: bool = False,
         VALIDATION.read_text())["groups"]
     real = Store.open(Path(cfg.corpus), exclude=set(val)) if cfg.real_fraction > 0 else None
     synth = Store.open(Path(cfg.synth)) if cfg.real_fraction < 1 else None
-    sampler = WindowSampler(real, synth, cfg.real_fraction, seed=cfg.seed)
-    val_sampler = WindowSampler(Store.open(Path(cfg.corpus), only=set(val)), None, 1.0)
+    width = cfg.model.window()
+    sampler = WindowSampler(real, synth, cfg.real_fraction, seed=cfg.seed, width=width)
+    val_sampler = WindowSampler(Store.open(Path(cfg.corpus), only=set(val)), None, 1.0,
+                                width=width)
     val_batches = []
     for i in range(cfg.val_batches):
         val_sampler.rng = np.random.default_rng([cfg.seed, 10**9, i])
@@ -176,8 +191,11 @@ def train(cfg: TrainConfig, device: str = "cuda", resume: bool = False,
              "tokens_per_step": cfg.tokens_per_step()}, indent=2) + "\n")
 
     def checkpoint(step: int) -> None:
-        _save(ckpt, {"model": model.state_dict(), "opt": opt.state_dict(), "step": step,
-                     "model_config": asdict(cfg.model), "train_config": asdict(cfg)})
+        state = {"model": model.state_dict(), "opt": opt.state_dict(), "step": step,
+                 "model_config": asdict(cfg.model), "train_config": asdict(cfg)}
+        if cfg.model.head == "point" and step == cfg.steps - 1:
+            state["calibration"] = _calibration(model, sampler, cfg, dev)
+        _save(ckpt, state)
 
     end = cfg.steps if stop_after is None else min(cfg.steps, stop_after)
     prefetch = Prefetcher(sampler, cfg, start)
