@@ -4,7 +4,8 @@ A small time-series foundation model, written from scratch in PyTorch and traine
 6 GB laptop GPU. The question: for a fixed number of GPU-hours, which model size and which
 mix of real and synthetic data forecast best on series the model has never seen?
 
-**Status:** Phase 2 (baselines and evaluation). The data engine is built; no model trained yet.
+**Status:** Phase 3 (the model). Data engine and evaluation harness are built; the first
+5M training run is next.
 
 ## Setup
 
@@ -46,6 +47,15 @@ See [docs/data.md](docs/data.md).
 ```
 
 Scores match the published GIFT-Eval numbers; see [docs/evaluation.md](docs/evaluation.md).
+
+## Training
+
+```bash
+.venv/Scripts/python -m thriftcast.train --name m5 --flops 7.2e15     # 4.95M params, 0.25 GPU-hour
+.venv/Scripts/python -m thriftcast.evaluate validation runs/m5/ckpt.pt
+```
+
+See [docs/model.md](docs/model.md).
 
 ## Licence
 

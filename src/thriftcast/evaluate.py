@@ -3,6 +3,7 @@
     python -m thriftcast.evaluate gifteval seasonal_naive [--only electricity/H/short,...]
     python -m thriftcast.evaluate compare seasonal_naive Seasonal_Naive
     python -m thriftcast.evaluate indian seasonal_naive
+    python -m thriftcast.evaluate validation runs/m5/ckpt.pt   # held-out pretraining groups
     python -m thriftcast.evaluate fetch Auto_ETS    # published scores, for models not run here
     python -m thriftcast.evaluate table gifteval    # scores relative to seasonal-naive
 
@@ -23,16 +24,27 @@ import subprocess
 import time
 from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 
 from thriftcast.baselines import MODELS, Forecaster
-from thriftcast.gifteval import PRED, Dataset, configs, seasonality, split, window_count
+from thriftcast.gifteval import (
+    PRED,
+    Dataset,
+    base_freq,
+    configs,
+    seasonality,
+    split,
+    window_count,
+)
 from thriftcast.metrics import Accumulator, relative_geomean, seasonal_error
 from thriftcast.power import keep_awake
 
 RESULTS = Path("results")
 INDIAN = Path("data/indian/store")
+CORPUS = Path("data/corpus")
+VALIDATION = Path("configs/validation_groups.json")
 FIELDS = ["config", "model", "MASE", "WQL", "coverage80", "series", "windows", "seconds"]
 BATCH = 256
 
@@ -78,8 +90,8 @@ def _append(path: Path, row: dict[str, object]) -> None:
 
 
 def run_gifteval(model_name: str, only: set[str] | None) -> None:
-    model = MODELS[model_name]()
-    out = RESULTS / "gifteval" / f"{model_name}.csv"
+    model = load_forecaster(model_name)
+    out = RESULTS / "gifteval" / f"{model.name}.csv"
     done = _done(out)
     for config in configs():
         if config.key in done or (only and config.key not in only):
@@ -88,38 +100,55 @@ def run_gifteval(model_name: str, only: set[str] | None) -> None:
         ds = Dataset(config)
         windows = ((w.context, w.label) for w in ds.test_windows())
         result, n = score(model, windows, ds.prediction_length, ds.season)
-        row = {"config": config.key, "model": model_name, **result, "series": len(ds.rows),
+        row = {"config": config.key, "model": model.name, **result, "series": len(ds.rows),
                "windows": n, "seconds": round(time.perf_counter() - start, 1)}
         _append(out, row)
         print(f"{config.key:45s} MASE {result['MASE']:.4f}  WQL {result['WQL']:.4f}  "
               f"({n} windows, {row['seconds']} s)", flush=True)
 
 
-def run_indian(model_name: str) -> None:
-    """Each Indian group scored as one GIFT-Eval short-term configuration."""
-    model = MODELS[model_name]()
-    values = np.memmap(INDIAN / "values.bin", dtype=np.float32, mode="r")
-    groups: dict[str, tuple[str, list[tuple[str, np.ndarray]]]] = {}
-    with (INDIAN / "series.jsonl").open() as f:
+def load_forecaster(name: str) -> Forecaster:
+    """A baseline by name, or a Thriftcast checkpoint by path (named after its run)."""
+    if name.endswith(".pt"):
+        from thriftcast.model import ThriftcastForecaster
+
+        return ThriftcastForecaster(name)
+    return MODELS[name]()
+
+
+def run_store(model_name: str, store: Path, suite: str, only: set[str] | None = None,
+              max_series: int | None = None, seed: int = 0) -> None:
+    """Each group of a series store scored as one GIFT-Eval short-term configuration;
+    max_series samples that many series per group, by seed."""
+    model = load_forecaster(model_name)
+    rows_by_group: dict[str, tuple[str, list[dict[str, Any]]]] = {}
+    with (store / "series.jsonl").open() as f:
         for line in f:
             r = json.loads(line)
-            series = np.array(values[r["offset"]: r["offset"] + r["length"]])
-            groups.setdefault(r["group"], (r["freq"], []))[1].append((r["item"], series))
-    out = RESULTS / "indian" / f"{model_name}.csv"
+            if only is None or r["group"] in only:
+                rows_by_group.setdefault(r["group"], (r["freq"], []))[1].append(r)
+    values = np.memmap(store / "values.bin", dtype=np.float32, mode="r")
+    out = RESULTS / suite / f"{model.name}.csv"
     done = _done(out)
-    for group, (freq, rows) in groups.items():
+    rng = np.random.default_rng(seed)
+    for group, (freq, records) in rows_by_group.items():
         key = f"{group}/{freq}/short"
         if key in done:
             continue
+        if max_series is not None and len(records) > max_series:
+            keep = np.sort(rng.choice(len(records), max_series, replace=False))
+            records = [records[k] for k in keep]
+        rows = [(str(r["item"]), np.array(values[r["offset"]: r["offset"] + r["length"]]))
+                for r in records]
         start = time.perf_counter()
-        h = PRED[freq]
+        h = PRED[base_freq(freq)[0]]
         w = window_count(min(len(v) for _, v in rows), h)
         windows = ((x.context, x.label) for x in split(rows, h, w))
         result, n = score(model, windows, h, seasonality(freq))
-        row = {"config": key, "model": model_name, **result, "series": len(rows),
+        row = {"config": key, "model": model.name, **result, "series": len(rows),
                "windows": n, "seconds": round(time.perf_counter() - start, 1)}
         _append(out, row)
-        print(f"{key:30s} MASE {result['MASE']:.4f}  WQL {result['WQL']:.4f}  ({n} windows)",
+        print(f"{key:40s} MASE {result['MASE']:.4f}  WQL {result['WQL']:.4f}  ({n} windows)",
               flush=True)
 
 
@@ -207,25 +236,30 @@ def main() -> None:
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("gifteval")
-    g.add_argument("model", choices=sorted(MODELS))
+    g.add_argument("model", help="a baseline name or a checkpoint path (.pt)")
     g.add_argument("--only", help="comma-separated configuration keys")
     i = sub.add_parser("indian")
-    i.add_argument("model", choices=sorted(MODELS))
+    i.add_argument("model")
+    v = sub.add_parser("validation", help="the 8 held-out pretraining groups, 256 series each")
+    v.add_argument("model")
     f = sub.add_parser("fetch")
     f.add_argument("published")
     t = sub.add_parser("table")
-    t.add_argument("suite", choices=["gifteval", "indian"])
+    t.add_argument("suite", choices=["gifteval", "indian", "validation"])
     c = sub.add_parser("compare")
     c.add_argument("model")
     c.add_argument("published")
     c.add_argument("--tolerance", type=float, default=0.02)
     args = parser.parse_args()
-    if args.cmd in ("gifteval", "indian"):
+    if args.cmd in ("gifteval", "indian", "validation"):
         keep_awake()
     if args.cmd == "gifteval":
         run_gifteval(args.model, set(args.only.split(",")) if args.only else None)
     elif args.cmd == "indian":
-        run_indian(args.model)
+        run_store(args.model, INDIAN, "indian")
+    elif args.cmd == "validation":
+        groups = set(json.loads(VALIDATION.read_text())["groups"])
+        run_store(args.model, CORPUS, "validation", only=groups, max_series=256)
     elif args.cmd == "fetch":
         print(fetch(args.published))
     elif args.cmd == "table":

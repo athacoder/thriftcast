@@ -63,6 +63,22 @@ Each group of the frozen Indian set (see `docs/data.md`) is scored as one GIFT-E
 short-term configuration: horizon 30 days (electricity) or 12 months (food prices, CPI),
 the same window rule, seasonality 1 for daily and 12 for monthly.
 
+## Validation groups
+
+`python -m thriftcast.evaluate validation <model or checkpoint>` scores the 8 held-out
+pretraining groups (`configs/validation_groups.json`) the same way: 256 series per group,
+sampled by seed, GIFT-Eval short-term horizon and windows. This is the set for design
+choices and checkpoint picking; GIFT-Eval and the Indian set are never used for that.
+
+## Running the GPU models
+
+- GPU calls take at most 16,384 / horizon series. Chronos-Bolt-small at 256 series and
+  horizon 480 needed 11.7 GB on the 6 GB card; Windows then pages GPU memory into system
+  RAM and the run crawls instead of failing (two runs made no progress in an hour).
+- Beyond 64 steps Chronos-Bolt forecasts the next block once per quantile (9x the batch)
+  and reduces the 81 paths back to 9 quantiles: the library's own long-horizon method.
+  Medium and long configurations therefore cost most of a Bolt run.
+
 ## Results
 
 Written by `python -m thriftcast.evaluate table gifteval|indian` to

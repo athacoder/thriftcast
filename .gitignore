@@ -10,3 +10,5 @@ dist/
 # downloaded corpora and checkpoints: large, and each source dataset has its own terms
 data/
 checkpoints/
+runs/*/ckpt.pt
+runs/*/ckpt.tmp
