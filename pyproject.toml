@@ -11,10 +11,15 @@ requires-python = ">=3.12"
 license = "MIT"
 authors = [{ name = "Atharva Shahagadkar" }]
 # torch is installed separately: the CUDA build comes from PyTorch's own index (README).
-dependencies = ["numpy>=2.0", "pyarrow>=17", "huggingface_hub>=0.30"]
+dependencies = [
+  "numpy>=2.0", "pyarrow>=17", "huggingface_hub>=0.30", "pandas>=2.2", "statsforecast>=2.0",
+  "lightgbm>=4.5",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11"]
+# published models used as bars; installs transformers
+bars = ["chronos-forecasting>=3.0", "toto-models>=1.0"]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/thriftcast"]
@@ -31,7 +36,8 @@ strict = true
 files = ["src"]
 
 [[tool.mypy.overrides]]
-module = ["pyarrow.*"]
+module = ["pyarrow.*", "pandas.*", "chronos.*", "statsforecast.*", "toto2.*",
+          "lightgbm.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

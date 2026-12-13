@@ -1,0 +1,8 @@
+{
+  "model": "seasonal_naive",
+  "published": "Seasonal_Naive",
+  "configs": 97,
+  "worst_mase_gap": 4.500783212790793e-08,
+  "worst_wql_gap": 1.8372705701263925e-07,
+  "beyond_tolerance": 0
+}
