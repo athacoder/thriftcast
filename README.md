@@ -58,6 +58,15 @@ Scores match the published GIFT-Eval numbers; see [docs/evaluation.md](docs/eval
 
 See [docs/model.md](docs/model.md).
 
+## The fixed-budget study
+
+```bash
+.venv/Scripts/python -m thriftcast.study run --stage 1   # 15 runs at 0.25, 1 and 4 GPU-hours
+.venv/Scripts/python -m thriftcast.study fit             # best size per budget, exponent, figure
+```
+
+See [docs/study.md](docs/study.md).
+
 ## Licence
 
 MIT.

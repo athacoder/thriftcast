@@ -51,6 +51,7 @@ class TrainConfig:
     weight_decay: float = 0.1
     clip: float = 1.0
     real_fraction: float = 0.75
+    data_fraction: float = 1.0  # train on a random share of the real series (repeat check)
     seed: int = 0
     eval_every: int = 250
     ckpt_every: int = 250
@@ -166,6 +167,8 @@ def train(cfg: TrainConfig, device: str = "cuda", resume: bool = False,
     val = validation_groups if validation_groups is not None else json.loads(
         VALIDATION.read_text())["groups"]
     real = Store.open(Path(cfg.corpus), exclude=set(val)) if cfg.real_fraction > 0 else None
+    if real is not None and cfg.data_fraction < 1:
+        real = real.subset(cfg.data_fraction, cfg.seed)
     synth = Store.open(Path(cfg.synth)) if cfg.real_fraction < 1 else None
     width = cfg.model.window()
     sampler = WindowSampler(real, synth, cfg.real_fraction, seed=cfg.seed, width=width)

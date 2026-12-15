@@ -78,6 +78,15 @@ class Store:
         f.seek(offset * 4)
         return np.frombuffer(f.read(count * 4), np.float32)
 
+    def subset(self, fraction: float, seed: int) -> Store:
+        """Random whole series holding about `fraction` of the points."""
+        order = np.random.default_rng(seed).permutation(len(self.lengths))
+        cut = int(np.searchsorted(np.cumsum(self.lengths[order]),
+                                  fraction * self.lengths.sum())) + 1
+        keep = np.sort(order[:cut])
+        return Store(self.path, self.offsets[keep], self.lengths[keep], self.group_ids[keep],
+                     self.groups)
+
     def group_points(self) -> np.ndarray:
         return np.bincount(self.group_ids, weights=self.lengths, minlength=len(self.groups))
 

@@ -73,3 +73,15 @@ def test_validation_spreads_frequencies_and_skips_the_biggest(tmp_path: Path) ->
     assert "giant" not in chosen and "tiny" not in chosen
     assert {"d0", "w0"} <= set(chosen)  # each frequency gets a slot before a second hourly
     assert len(chosen) == 4
+
+
+def test_subset_keeps_whole_series_and_about_the_share(tmp_path: Path) -> None:
+    rng = np.random.default_rng(0)
+    series = [("g", rng.normal(size=int(n))) for n in rng.integers(50, 150, 200)]
+    store = Store.open(write_store(tmp_path / "s", series))
+    part = store.subset(0.25, seed=1)
+    share = part.lengths.sum() / store.lengths.sum()
+    assert 0.25 <= share < 0.25 + 150 / store.lengths.sum()
+    kept = set(zip(part.offsets, part.lengths, strict=True))
+    assert kept <= set(zip(store.offsets, store.lengths, strict=True))
+    assert np.array_equal(part.offsets, store.subset(0.25, seed=1).offsets)

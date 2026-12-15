@@ -75,7 +75,8 @@ class ModelConfig:
         return 1 if self.head == "point" else len(QUANTILES)
 
     def params(self) -> int:
-        return sum(p.numel() for p in Thriftcast(self).parameters())
+        with torch.device("meta"):  # counts without allocating, so large sizes are cheap
+            return sum(p.numel() for p in Thriftcast(self).parameters())
 
 
 def causal_scale(values: torch.Tensor, patch: int) -> tuple[torch.Tensor, torch.Tensor]:
