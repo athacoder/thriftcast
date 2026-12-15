@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thriftcast forecasts</title>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f9f9f9; --surface-1: #ffffff;
+    --text-primary: #191919; --text-secondary: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --series-1: #257de0; --series-2: #f47230;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #0b0b0b; --surface-1: #191919;
+      --text-primary: #efefef; --text-secondary: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --series-1: #338ced; --series-2: #e76624;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; }
+  .viz-root {
+    min-height: 100vh; background: var(--page); color: var(--text-primary);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; padding: 32px 20px;
+  }
+  main { max-width: 920px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .lede, .note, .source { color: var(--text-secondary); }
+  .lede { margin: 0 0 24px; max-width: 70ch; }
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
+    padding: 20px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 8px; }
+  label { color: var(--text-secondary); font-size: 13px; }
+  select {
+    font: inherit; color: var(--text-primary); background: var(--surface-1);
+    border: 1px solid var(--axis); border-radius: 8px; padding: 6px 10px; max-width: 100%;
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 13px; color: var(--text-secondary); margin: 8px 0 4px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .key-line { width: 16px; height: 2px; border-radius: 1px; }
+  .key-band { width: 16px; height: 10px; border-radius: 2px; }
+  .chart { position: relative; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { fill: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+  svg .label { fill: var(--text-primary); font-size: 12px; }
+  .tip {
+    position: absolute; pointer-events: none; background: var(--surface-1); color: var(--text-primary);
+    border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12); white-space: nowrap; display: none;
+  }
+  .tip b { font-weight: 600; }
+  .tip .row { display: flex; gap: 8px; justify-content: space-between; font-variant-numeric: tabular-nums; }
+  .source { font-size: 13px; margin: 8px 0 0; }
+  details { margin-top: 16px; font-size: 13px; }
+  summary { cursor: pointer; color: var(--text-secondary); }
+  table { border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { padding: 4px 10px; text-align: right; border-bottom: 1px solid var(--grid); }
+  th { color: var(--text-secondary); font-weight: 500; }
+  .note { font-size: 13px; margin-top: 24px; max-width: 70ch; }
+</style>
+</head>
+<body>
+<div class="viz-root">
+<main>
+  <h1>Thriftcast forecasts</h1>
+  <p class="lede" id="lede">A small forecasting model trained from scratch on one laptop GPU.
+    Each chart holds back the last stretch of a series, forecasts it, and shows the forecast
+    against what actually happened.</p>
+  <div class="card">
+    <div class="controls">
+      <label for="pick">Series</label>
+      <select id="pick"></select>
+    </div>
+    <div class="legend" aria-hidden="true">
+      <span><i class="key-line" style="background:var(--series-1)"></i>Observed</span>
+      <span><i class="key-line" style="background:var(--series-2)"></i>Forecast (median)</span>
+      <span><i class="key-band" style="background:var(--series-2);opacity:.32"></i>40% range</span>
+      <span><i class="key-band" style="background:var(--series-2);opacity:.16"></i>80% range</span>
+    </div>
+    <div class="chart" id="chart"></div>
+    <p class="source" id="source"></p>
+    <details>
+      <summary>Forecast as a table</summary>
+      <table id="table"></table>
+    </details>
+  </div>
+  <p class="note">Forecasts are precomputed; nothing runs in your browser. The model sees
+    only the history before the dashed line. The shaded ranges are its 10th-90th and
+    30th-70th percentiles: across many forecasts, about 80% and 40% of actual values should
+    fall inside them.</p>
+</main>
+</div>
+<script>
+let W = 880, H = 360;
+const M = { top: 16, right: 76, bottom: 36, left: 48 };
+const fmt = v => v == null ? "–" : Math.abs(v) >= 1000 ? v.toFixed(0) : v.toPrecision(4).replace(/\.?0+$/, "");
+const svgNS = "http://www.w3.org/2000/svg";
+function el(name, attrs, parent) {
+  const e = document.createElementNS(svgNS, name);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function ticks(lo, hi, n) {
+  const step = Math.pow(10, Math.floor(Math.log10((hi - lo) / n)));
+  const err = (hi - lo) / n / step;
+  const s = step * (err >= 7.5 ? 10 : err >= 3.5 ? 5 : err >= 1.5 ? 2 : 1);
+  const out = [];
+  for (let v = Math.ceil(lo / s) * s; v <= hi + 1e-9; v += s) out.push(+v.toFixed(10));
+  return out;
+}
+function draw(s) {
+  const chart = document.getElementById("chart");
+  chart.innerHTML = "";
+  // drawn at the real width so text stays 12px on phones instead of shrinking with the svg
+  W = Math.max(300, chart.clientWidth); H = W < 600 ? 280 : 360;
+  const nh = s.history.length, h = s.actual.length, n = nh + h;
+  const q = s.quantiles;
+  const all = [...s.history, ...s.actual, ...q.q10, ...q.q90].filter(v => v != null);
+  let lo = Math.min(...all), hi = Math.max(...all);
+  const pad = (hi - lo) * 0.06 || 1; lo -= pad; hi += pad;
+  const x = i => M.left + (i / (n - 1)) * (W - M.left - M.right);
+  const y = v => M.top + (1 - (v - lo) / (hi - lo)) * (H - M.top - M.bottom);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img",
+    "aria-label": `${s.label}: ${nh} observed ${s.unit}s, then a ${h}-${s.unit} forecast against the held-back values` }, chart);
+  for (const t of ticks(lo, hi, 5)) {
+    el("line", { x1: M.left, x2: W - M.right, y1: y(t), y2: y(t), stroke: "var(--grid)", "stroke-width": 1 }, svg);
+    el("text", { x: M.left - 8, y: y(t) + 4, "text-anchor": "end" }, svg).textContent = fmt(t);
+  }
+  el("line", { x1: M.left, x2: W - M.right, y1: H - M.bottom, y2: H - M.bottom, stroke: "var(--axis)" }, svg);
+  for (const t of ticks(-nh, h, W < 600 ? 4 : 6)) {
+    const i = t + nh - 1;
+    if (i < 0 || i >= n) continue;
+    el("text", { x: x(i), y: H - M.bottom + 18, "text-anchor": "middle" }, svg).textContent = t > 0 ? `+${t}` : t;
+  }
+  el("text", { x: (M.left + W - M.right) / 2, y: H - 2, "text-anchor": "middle" }, svg).textContent =
+    `${s.unit}s from the forecast start`;
+  const start = nh - 1;
+  el("line", { x1: x(start), x2: x(start), y1: M.top, y2: H - M.bottom, stroke: "var(--axis)", "stroke-dasharray": "4 4" }, svg);
+  const band = (a, b, op) => {
+    const top = a.map((v, i) => `${x(start + 1 + i)},${y(v)}`);
+    const bottom = b.map((v, i) => `${x(start + 1 + i)},${y(v)}`).reverse();
+    el("polygon", { points: [`${x(start)},${y(s.history[nh - 1] ?? a[0])}`, ...top, ...bottom].join(" "),
+      fill: "var(--series-2)", opacity: op }, svg);
+  };
+  band(q.q90, q.q10, 0.16);
+  band(q.q70, q.q30, 0.16);  // stacked on the 80% band, so the 40% range reads darker
+  const path = pts => {
+    let d = "", pen = false;
+    for (const [i, v] of pts) {
+      if (v == null) { pen = false; continue; }
+      d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true;
+    }
+    return d;
+  };
+  const observed = [...s.history.map((v, i) => [i, v]), ...s.actual.map((v, i) => [nh + i, v])];
+  el("path", { d: path(observed), fill: "none", stroke: "var(--series-1)", "stroke-width": 2,
+    "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  const median = [[start, s.history[nh - 1]], ...q.q50.map((v, i) => [nh + i, v])];
+  el("path", { d: path(median), fill: "none", stroke: "var(--series-2)", "stroke-width": 2,
+    "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  const endA = y(s.actual[h - 1]), endM = y(q.q50[h - 1]);
+  const gap = Math.abs(endA - endM) < 16 ? (endA < endM ? -8 : 8) : 0;
+  el("text", { class: "label", x: W - M.right + 8, y: endA + 4 + gap }, svg).textContent = "Observed";
+  el("text", { class: "label", x: W - M.right + 8, y: endM + 4 - gap }, svg).textContent = "Forecast";
+  const cross = el("line", { y1: M.top, y2: H - M.bottom, stroke: "var(--axis)", visibility: "hidden" }, svg);
+  const dotA = el("circle", { r: 4, fill: "var(--series-1)", stroke: "var(--surface-1)", "stroke-width": 2, visibility: "hidden" }, svg);
+  const dotM = el("circle", { r: 4, fill: "var(--series-2)", stroke: "var(--surface-1)", "stroke-width": 2, visibility: "hidden" }, svg);
+  const tip = document.createElement("div");
+  tip.className = "tip"; chart.appendChild(tip);
+  const hit = el("rect", { x: M.left, y: M.top, width: W - M.left - M.right, height: H - M.top - M.bottom, fill: "transparent" }, svg);
+  const move = ev => {
+    const r = svg.getBoundingClientRect();
+    const px = (ev.clientX - r.left) * W / r.width;
+    const i = Math.max(0, Math.min(n - 1, Math.round((px - M.left) / (W - M.left - M.right) * (n - 1))));
+    const obs = i < nh ? s.history[i] : s.actual[i - nh];
+    const k = i - nh;
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    if (obs != null) { dotA.setAttribute("cx", x(i)); dotA.setAttribute("cy", y(obs)); dotA.setAttribute("visibility", "visible"); }
+    else dotA.setAttribute("visibility", "hidden");
+    let rows = `<div class="row"><span>Observed</span><b>${fmt(obs)}</b></div>`;
+    if (k >= 0) {
+      dotM.setAttribute("cx", x(i)); dotM.setAttribute("cy", y(q.q50[k])); dotM.setAttribute("visibility", "visible");
+      rows += `<div class="row"><span>Forecast</span><b>${fmt(q.q50[k])}</b></div>` +
+              `<div class="row"><span>80% range</span><b>${fmt(q.q10[k])} – ${fmt(q.q90[k])}</b></div>`;
+    } else dotM.setAttribute("visibility", "hidden");
+    const when = k >= 0 ? `+${k + 1} ${s.unit}${k ? "s" : ""}` : `${i - nh + 1} ${s.unit}s`;
+    tip.innerHTML = `<div style="color:var(--text-secondary);margin-bottom:4px">${when}</div>${rows}`;
+    tip.style.display = "block";
+    const left = (x(i) / W) * r.width;
+    tip.style.left = `${Math.min(left + 12, r.width - tip.offsetWidth - 4)}px`;
+    tip.style.top = `${(M.top / H) * r.height}px`;
+  };
+  hit.addEventListener("pointermove", move);
+  hit.addEventListener("pointerleave", () => {
+    tip.style.display = "none";
+    for (const e of [cross, dotA, dotM]) e.setAttribute("visibility", "hidden");
+  });
+  document.getElementById("source").textContent = `Source: ${s.source}.`;
+  const t = document.getElementById("table");
+  t.innerHTML = `<tr><th>${s.unit}</th><th>Observed</th><th>10th</th><th>30th</th><th>Median</th><th>70th</th><th>90th</th></tr>` +
+    s.actual.map((v, k) => `<tr><td>+${k + 1}</td><td>${fmt(v)}</td><td>${fmt(q.q10[k])}</td><td>${fmt(q.q30[k])}</td>` +
+      `<td>${fmt(q.q50[k])}</td><td>${fmt(q.q70[k])}</td><td>${fmt(q.q90[k])}</td></tr>`).join("");
+}
+fetch("data.json").then(r => r.json()).then(data => {
+  document.getElementById("lede").insertAdjacentText("beforeend",
+    ` Model: ${data.model}, ${(data.params / 1e6).toFixed(1)}M parameters.`);
+  const pick = document.getElementById("pick");
+  data.series.forEach((s, i) => pick.add(new Option(s.label, i)));
+  pick.addEventListener("change", () => draw(data.series[pick.value]));
+  draw(data.series[0]);
+  let wait;
+  addEventListener("resize", () => {
+    clearTimeout(wait);
+    wait = setTimeout(() => draw(data.series[pick.value]), 100);
+  });
+});
+</script>
+</body>
+</html>

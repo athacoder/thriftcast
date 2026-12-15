@@ -48,6 +48,18 @@ See [docs/data.md](docs/data.md).
 
 Scores match the published GIFT-Eval numbers; see [docs/evaluation.md](docs/evaluation.md).
 
+## Use
+
+```python
+import thriftcast
+
+model = thriftcast.load("release/thriftcast-m5")
+fc = model.forecast(series, horizon=12)   # fc.median, fc.interval(0.8), fc.to_frame()
+```
+
+See [docs/release.md](docs/release.md). Weights are not published yet: the pretraining
+corpus's per-source licences are unchecked.
+
 ## Training
 
 ```bash

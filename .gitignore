@@ -12,3 +12,6 @@ data/
 checkpoints/
 runs/*/ckpt.pt
 runs/*/ckpt.tmp
+
+# exported weights: published only after the licence check (docs/data.md)
+release/
