@@ -1,0 +1,8 @@
+{
+  "model": "chronos_bolt_small",
+  "published": "chronos_bolt_small",
+  "configs": 97,
+  "worst_mase_gap": 0.1618896486248016,
+  "worst_wql_gap": 0.14509949564300584,
+  "beyond_tolerance": 50
+}
