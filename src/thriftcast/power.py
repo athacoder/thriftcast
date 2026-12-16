@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import platform
+import sys
 
 
 def keep_awake() -> None:
@@ -11,7 +11,9 @@ def keep_awake() -> None:
     Idle sleep ignores GPU work, and a sleep mid-run already cost Noticetrail's QLoRA run
     hours. This asks per process instead of changing the machine's power settings.
     """
-    if platform.system() == "Windows":
+    # sys.platform, not platform.system(): mypy only narrows on the former, so Linux CI
+    # does not flag ctypes.windll
+    if sys.platform == "win32":
         import ctypes
 
         es_continuous, es_system_required = 0x80000000, 0x00000001
@@ -20,7 +22,7 @@ def keep_awake() -> None:
 
 def on_mains_power() -> bool | None:
     """True on mains, False on battery, None if unknown. Battery runs throttle the GPU."""
-    if platform.system() != "Windows":
+    if sys.platform != "win32":
         return None
     import ctypes
 
