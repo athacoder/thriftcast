@@ -79,6 +79,16 @@ See [docs/model.md](docs/model.md).
 
 See [docs/study.md](docs/study.md).
 
+## Error analysis
+
+```
+.venv/Scripts/python -m thriftcast.analyse breakdown --by domain <models...>   # or frequency, term
+.venv/Scripts/python -m thriftcast.analyse wins <model> <others...>           # configs won on MASE
+.venv/Scripts/python -m thriftcast.analyse probe runs/<name>/ckpt.pt          # seasonal-period probe
+```
+
+Tables go to `results/analysis/`. The write-up draft is [docs/report.md](docs/report.md).
+
 ## Licence
 
 MIT.
