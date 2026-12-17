@@ -56,6 +56,42 @@ That is 318M points held out and 6.73 billion left for training.
   check each upstream source's own terms; if that cannot be done, publish code and results
   only (`PLAN.md` section 9).
 
+### Per-source check (2026-12-17)
+
+Upstream terms of the training groups, largest first. Share is of the 6.73 billion
+training points. Groups under 0.5% are summarised by family.
+
+| Group | Share | Upstream terms | Source |
+|---|---|---|---|
+| cmip6 | 14.7% | CC BY 4.0 by default since Oct 2022; some modelling groups keep CC BY-NC-SA in the file's `license` attribute (not checked per file) | [PCMDI terms](https://pcmdi.llnl.gov/CMIP6/TermsOfUse/TermsOfUse6-2.html) |
+| buildings_900k | 14.7% | CC BY 4.0 | [OEDI 5859](https://data.openei.org/submissions/5859) |
+| era5 | 14.5% | CC BY 4.0 (replaced the Copernicus licence, July 2025) | [ECMWF forum](https://forum.ecmwf.int/t/cc-by-licence-to-replace-licence-to-use-copernicus-products-on-02-july-2025/13464) |
+| largest (LargeST) | 13.4% | **CC BY-NC 4.0**, non-commercial | [LargeST README](https://github.com/liuxu77/LargeST) |
+| residential_load_power, residential_pv_power | 12.1% | CC BY 4.0, if the source is Monash/SwitchDin Zenodo 8219786 (source match and licence unverified on the record itself) | [Zenodo 8219786](https://zenodo.org/records/8219786) |
+| extended_web_traffic, kaggle_web_traffic_weekly, wiki-rolling_nips | 6.4% | Wikipedia pageviews are CC0; Monash copies are CC BY 4.0 | [Wikimedia](https://download.wikipedia.com/legal.html) |
+| azure_vm_traces | 4.8% | CC BY 4.0 | [AzurePublicDataset](https://github.com/Azure/AzurePublicDataset) |
+| borg_cluster_data | 4.2% | CC BY 4.0 | [google/cluster-data](https://github.com/google/cluster-data) |
+| Q-TRAFFIC | 3.9% | **None found** (Baidu Map data, KDD 2018 paper) | [BaiduTraffic](https://github.com/JingqingZ/BaiduTraffic) |
+| alibaba_cluster_trace | 2.8% | **None found**; "for study or research purposes" | [alibaba/clusterdata](https://github.com/alibaba/clusterdata) |
+| london_smart_meters (Monash) | 2.5% | CC BY 4.0 | [Monash archive](https://huggingface.co/datasets/Monash-University/monash_tsf) |
+| favorita_sales, favorita_transactions | 2.1% | **Kaggle competition data**; rules not readable without login | Kaggle |
+| subseasonal, subseasonal_precip | 1.0% | **None found** (SubseasonalRodeo, Harvard Dataverse) | [Microsoft Research](https://microsoft.com/en-us/research/?p=563532) |
+| PEMS03/04/07, PEMS_BAY | 1.0% | **None found** (Caltrans PeMS via LibCity) | [LibCity datasets](https://www.github.com/AI4CTS/Bigscity-LibCity-Datasets) |
+| weather, china_air_quality, smaller traffic, building and Monash sets | ~2% | Monash sets CC BY 4.0; the rest not checked one by one | |
+
+Validation groups (m5, taxi_30min, etc.) never enter training and are left out.
+
+What this means:
+- About 70% of training points carry permissive terms (CC BY 4.0 or CC0, with credit).
+- 13.4% is non-commercial (LargeST), and about 10% has no terms found, so the weights
+  cannot be released under a permissive licence on this evidence.
+- Precedent: Salesforce released Moirai 1.0 and 2.0 weights, trained on the same
+  collection, as **CC BY-NC 4.0** and "for research purposes only" (model cards on
+  Hugging Face, read 2026-12-17). Amazon's Chronos-Bolt is Apache-2.0 but was trained
+  on different data.
+- Whether trained weights are a derivative of their training data is legally unsettled.
+  This table records upstream terms; it is not legal advice.
+
 ## Synthetic pool
 
 ```bash

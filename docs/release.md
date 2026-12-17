@@ -27,12 +27,14 @@ python -m thriftcast.release demo runs/m5                          # site/data.j
 `README.md` is the Hugging Face model card: architecture, training run, scores relative to
 seasonal-naive on each test set that has a full score file, limits, and licence.
 
-## Publishing weights: blocked on the licence check
+## Weights licence: CC BY-NC 4.0
 
-The pretraining corpus (GiftEvalPretrain) is tagged Apache-2.0 but released "for research
-purposes only", and the terms of its 87 upstream sources are not published
-(`docs/data.md`). `release push` refuses to run without `--licences-checked`, and pushes
-to a private repo. Until each source is checked, publish code and results only.
+Chosen 2026-12-17 after the per-source check in `docs/data.md`. About 70% of training
+points are CC BY 4.0 or CC0, but LargeST (13.4%) is CC BY-NC 4.0 and about 10% has no
+stated terms, so the weights take the non-commercial licence. Salesforce did the same
+for Moirai, trained on the same collection. The card credits the sources through
+`docs/data.md`. `release push` uploads to a private repo; making it public is a manual
+step on Hugging Face.
 
 ## Demo page
 

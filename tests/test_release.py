@@ -28,7 +28,7 @@ def test_export_writes_weights_and_card(tmp_path: Path, monkeypatch):
     out = release.export(str(run), tmp_path / "release")
     assert {p.name for p in out.iterdir()} == {"model.safetensors", "config.json", "README.md"}
     text = (out / "README.md").read_text(encoding="utf-8")
-    assert "license: other" in text and "not scored" in text and "Research use only" in text
+    assert "license: cc-by-nc-4.0" in text and "not scored" in text
     assert "10 steps of 8 windows" in text
     series = np.sin(np.arange(60) / 3)
     a = thriftcast.load(out, "cpu").forecast(series, 7).quantiles

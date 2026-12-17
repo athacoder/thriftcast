@@ -57,8 +57,9 @@ model = thriftcast.load("release/thriftcast-m5")
 fc = model.forecast(series, horizon=12)   # fc.median, fc.interval(0.8), fc.to_frame()
 ```
 
-See [docs/release.md](docs/release.md). Weights are not published yet: the pretraining
-corpus's per-source licences are unchecked.
+See [docs/release.md](docs/release.md). Weights are not published yet; when they are, they
+will be CC BY-NC 4.0 (non-commercial), the strictest terms among the training sources
+([docs/data.md](docs/data.md)).
 
 ## Training
 
@@ -91,4 +92,4 @@ Tables go to `results/analysis/`. The write-up draft is [docs/report.md](docs/re
 
 ## Licence
 
-MIT.
+Code: MIT. Model weights: CC BY-NC 4.0 (see above).

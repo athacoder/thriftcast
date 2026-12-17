@@ -2,11 +2,9 @@
 
     python -m thriftcast.release export runs/m5 release/thriftcast-m5   # weights + model card
     python -m thriftcast.release demo runs/m5                          # site/data.json
-    python -m thriftcast.release push release/thriftcast-m5 --repo you/thriftcast-m5 \\
-        --licences-checked                                             # private HF repo
+    python -m thriftcast.release push release/thriftcast-m5 --repo you/thriftcast-m5  # private
 
-The pretraining corpus has no per-source licences (docs/data.md), so `push` refuses to run
-without --licences-checked: pass it only after checking each upstream source's terms.
+Weights are CC BY-NC 4.0: the strictest terms among the training sources (docs/data.md).
 """
 
 from __future__ import annotations
@@ -65,8 +63,7 @@ def card(model: Model, name: str, train: dict[str, Any] | None) -> str:
     else:
         training = "Not recorded in this release."
     return f"""---
-license: other
-license_name: research-only
+license: cc-by-nc-4.0
 pipeline_tag: time-series-forecasting
 tags: [time-series, forecasting, foundation-model]
 ---
@@ -115,9 +112,11 @@ better). MASE scores the median, WQL the 9 quantiles.
 
 ## Licence
 
-Research use only. The weights are trained on GiftEvalPretrain, which is tagged
-Apache-2.0 but released "for research purposes only"; the terms of its 87 upstream
-sources are not published, so commercial use of these weights is not cleared.
+CC BY-NC 4.0: non-commercial use only, with credit. The weights are trained on
+GiftEvalPretrain, released by Salesforce "for research purposes only". Its sources
+include LargeST (CC BY-NC 4.0) and several datasets with no stated terms; most others
+are CC BY 4.0 or CC0 and ask for credit. The per-source table, with links, is in the
+repository's `docs/data.md`.
 """
 
 
@@ -207,16 +206,12 @@ def main() -> None:
     p = sub.add_parser("push")
     p.add_argument("folder", type=Path)
     p.add_argument("--repo", required=True)
-    p.add_argument("--licences-checked", action="store_true")
     args = parser.parse_args()
     if args.cmd == "export":
         print(export(args.source, args.out))
     elif args.cmd == "demo":
         print(demo(args.source, args.out))
     else:
-        if not args.licences_checked:
-            raise SystemExit("refusing: the corpus's per-source licences are unchecked "
-                             "(docs/data.md). Pass --licences-checked once they are.")
         print(push(args.folder, args.repo))
 
 

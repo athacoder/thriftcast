@@ -153,8 +153,8 @@ the harder task fixes that.
 - Validation selection uses 8 groups, which the tabular IsoFLOP paper warns can be
   optimistic.
 - Calibration windows for the point-forecast ablation may overlap training windows.
-- The pretraining corpus is released for research use; whether derived weights can be
-  published depends on each source's terms (`docs/release.md`).
+- The weights are CC BY-NC 4.0: one training source is non-commercial and about 10% of
+  training points have no stated terms (`docs/data.md`).
 
 ## Reproduce
 
