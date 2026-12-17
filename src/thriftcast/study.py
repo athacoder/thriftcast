@@ -237,7 +237,8 @@ def collect(stage: int = 1) -> dict[float, list[tuple[float, float]]]:
 
 
 def nearest_grid_run(p: dict[str, Any], budget: float, best: float) -> dict[str, Any]:
-    grid = [r for r in p["runs"] if r["stage"] == 1 and r["budget_hours"] == budget]
+    grid: list[dict[str, Any]] = [r for r in p["runs"]
+                                  if r["stage"] == 1 and r["budget_hours"] == budget]
     return min(grid, key=lambda r: abs(math.log(r["params"] / best)))
 
 
